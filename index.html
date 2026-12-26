@@ -128,7 +128,8 @@ function map(){
  const Y=D.has_news?"新聞熱度":"上漲廣度",q=D.has_news?["有新聞，錢也在","只在談","錢先到，新聞還少","還很冷"]:["錢在，漲的也多","漲的多，錢還少","錢在，漲的少","還很冷"];
  const boxes=[];
  const pts=P.map(t=>({t,r:5+Math.sqrt(t.share)*(W<500?2.4:4),X:x(xv(t)),Yy:y(yv(t))}));
- const hit=(b,me)=>pts.some(o=>o!==me&&b[0]<o.X+o.r&&b[2]>o.X-o.r&&b[1]<o.Yy+o.r&&b[3]>o.Yy-o.r);const label=(p)=>{const w=p.t.name.length*14+4,on=p.t.name==sel;for(const [dx,a] of [[p.r+5,"start"],[-p.r-5,"end"]]){const l=a=="start"?p.X+dx:p.X+dx-w,b=[l,p.Yy-9,l+w,p.Yy+9];if(l<L||l+w>W||hit(b,p)&&!(on&&a=="end")||!on&&(boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])))continue;boxes.push(b);return`<text x="${p.X+dx}" y="${p.Yy+5}" font-size="14" font-weight="${on?700:500}" text-anchor="${a}">${esc(p.t.name)}</text>`}return""};
+ const hit=(b,me)=>pts.some(o=>o!==me&&b[0]<o.X+o.r&&b[2]>o.X-o.r&&b[1]<o.Yy+o.r&&b[3]>o.Yy-o.r);const label=(p)=>{const w=p.t.name.length*14+4,on=p.t.name==sel,at=[[p.r+5,0,"start"],[-p.r-5,0,"end"]];if(on)at.push([0,-p.r-12,"middle"],[0,p.r+12,"middle"],[-p.r-5,0,"end",1]);
+  for(const [dx,dy,a,force] of at){const l=p.X+dx-(a=="end"?w:a=="middle"?w/2:0),b=[l,p.Yy+dy-9,l+w,p.Yy+dy+9];if(l<L||l+w>W||!force&&hit(b,p)||!on&&boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;boxes.push(b);return`<text x="${p.X+dx}" y="${p.Yy+dy+5}" font-size="14" font-weight="${on?700:500}" text-anchor="${a}">${esc(p.t.name)}</text>`}return""};
  const order=[...pts].sort((a,b)=>(b.t.name==sel)-(a.t.name==sel)||b.t.heat-a.t.heat);order.forEach(p=>p.L=label(p));
  el.innerHTML=`<rect x="${x(0)}" y="28" width="${W-8-x(0)}" height="${y(50)-28}" fill="#143d60"/><path d="M${x(0)} 28V${H-B}M${L} ${y(50)}H${W-8}" stroke="#2a4d6e"/>
  ${[[x(0),19,q[0]],[L,19,q[1]],[x(0)+6,H-B-6,q[2]],[L+6,H-B-6,q[3]]].map(([a,b,t])=>`<text x="${a}" y="${b}" font-size="13" style="fill:#b9cfe2">${t}</text>`).join("")}
