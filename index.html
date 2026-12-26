@@ -86,7 +86,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 </section>
 <section>
 <h2>資金怎麼輪動</h2>
-<p class="soft">最近 20 個交易日的熱度（不含新聞），顏色越亮越熱。列出這段期間最熱的 15 個題材。</p>
+<p class="soft">最近 20 個交易日的熱度，顏色越亮越熱。列出這段期間最熱的 15 個題材。</p>
 <div class="scroll"><table class="heat" id="heat"></table></div>
 </section>
 <section>
@@ -96,7 +96,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 </section>
 <section class="soft">
 <details><summary>分數怎麼算</summary>
-<p>資金看題材占大盤成交的比重，跟過去 60 日平均比，占熱度 30%。價格看成分股 5 日和 20 日比一般股票多漲多少，占 25%。廣度看有多少成分股贏過一般股票、站上 20 日均線、創 20 日新高，占 25%。<span class="fm">法人看外資與投信近 5 日買賣超占成交的比例，占 10%。</span>新聞看近 5 日有幾個獨立來源報導具體事件，占 10%。<span class="od" hidden>這五項裡沒有資料的項目不計，其他項目按比例放大。</span></p>
+<p>資金看題材占大盤成交的比重，跟過去 60 日平均比，占熱度約 33%。價格看成分股 5 日和 20 日比一般股票多漲多少，約 28%。廣度看有多少成分股贏過一般股票、站上 20 日均線、創 20 日新高，約 28%。<span class="fm">法人看外資與投信近 5 日買賣超占成交的比例，約 11%。</span>新聞看近 5 日有幾個獨立來源報導具體事件，不算進熱度，只用來判斷「只在談」。<span class="od" hidden>這四項裡沒有資料的項目不計，其他項目按比例放大。</span></p>
 <p>一般股票是所有追蹤股票的中位數。不用加權指數比，因為它受台積電影響太大。</p><p>剛點火是三項都過關且熱度五天內快速上升。擴散中是三項都過關。過熱是 20 日已比一般股票多漲 15 個百分點，而且爆量、融資大增或開始回檔。升溫中是熱度夠高但三項還沒全過。</p><p>漲跌以當日參考價計算。同一檔股票可以屬於多個題材，所以各題材的成交占比不能相加。</p></details>
 </section>
 <section id="sources">
@@ -141,9 +141,9 @@ function map(){
 function detail(){
  const t=T.find(t=>t.name==sel),W=300,H=70,h=t.hist.map((v,k)=>[k,v]).filter(p=>p[1]!=null),pt=h.map(([k,v])=>[4+k*(W-8)/Math.max(1,t.hist.length-1),H-4-v/100*(H-8)]),n=t.news_text;
  $("detail").innerHTML=`<h2>${esc(t.name)}</h2><p class="soft" style="margin:0">${esc(t.desc)}</p><div class="big">${t.heat??"－"}</div><p><i class="dot s${SK[t.stage]||5}"></i>${esc(t.stage)}，${esc(t.verdict)}</p><p class="soft">${why[t.verdict]||""}</p>
- ${[["資金",t.money],["價格",t.price],["廣度",t.breadth],["法人",t.insti],["新聞",t.news]].filter(([a])=>a!="法人"||D.source!="open").map(([a,v])=>`<div class="row"><span>${a}</span><div class="bar"><i style="width:${v??0}%"></i></div><b>${v??"－"}</b></div>`).join("")}
+ ${[["資金",t.money],["價格",t.price],["廣度",t.breadth],["法人",t.insti],["新聞",t.news]].filter(([a])=>a!="法人"||D.source!="open").map(([a,v])=>`<div class="row"><span>${a}</span><div class="bar"><i style="width:${v??0}%"></i></div><b>${v??"－"}</b></div>`).join("")}${t.news==null?"":`<p class="soft" style="font-size:14px;margin:4px 0">新聞不算進熱度。</p>`}
  ${n?`<p style="margin:14px 0 4px">${esc(n.text)}</p><p class="soft" style="font-size:14px">${(n.links||[]).filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join("、")}（整理到 ${esc(n.date)}）</p>`:""}
- ${notes(t)}<p class="soft" style="margin:14px 0 4px;font-size:14px">近 ${t.hist.length} 個交易日熱度（不含新聞），虛線是 60 分</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="熱度走勢"><path d="M4 ${H-4-.6*(H-8)}H${W-4}" stroke="#2a4d6e" stroke-dasharray="4 4"/>${pt.length>1?`<path d="M${pt.map(p=>p.join(" ")).join("L")}" fill="none" stroke="#8fd3ff" stroke-width="2"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="4" fill="#ff5c8a"/>`:""}</svg>
+ ${notes(t)}<p class="soft" style="margin:14px 0 4px;font-size:14px">近 ${t.hist.length} 個交易日熱度，虛線是 60 分</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="熱度走勢"><path d="M4 ${H-4-.6*(H-8)}H${W-4}" stroke="#2a4d6e" stroke-dasharray="4 4"/>${pt.length>1?`<path d="M${pt.map(p=>p.join(" ")).join("L")}" fill="none" stroke="#8fd3ff" stroke-width="2"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="4" fill="#ff5c8a"/>`:""}</svg>
  <div class="members"><table><thead><tr><th>成分股</th><th class="num">今天</th><th class="num">5 日</th><th class="num">成交億</th></tr></thead><tbody>${t.stocks.map(s=>`<tr><td>${s.core?"<b>":""}${esc(s.name)}${s.core?"</b>":""} <span class="soft">${esc(s.code)}</span>${s.flag?`<span class="tag">${s.flag}</span>`:""}<br><span class="soft" style="font-size:13px">${esc(s.why)}</span></td><td class="num">${pct(s.r1)}</td><td class="num">${pct(s.r5)}</td><td class="num">${s.value??""}</td></tr>`).join("")}</tbody></table></div><p class="soft" style="font-size:14px;margin:8px 0 0">粗體是核心股。</p>`;
 }
 function rank(){
@@ -168,7 +168,7 @@ fetch("data.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
  $("sub").innerHTML=`${esc(d.date)} 收盤。加權指數 ${d.taiex.toLocaleString()}（${pct(d.taiex_pct,2)}），上市加上櫃成交 ${d.value.toLocaleString()} 億元。這是市場資訊，不是投資建議。`;
  document.querySelectorAll(d.source=="open"?".fm,.od":"#_").forEach(e=>{e.hidden=e.classList.contains("fm")});$("srcdate").textContent=d.date;$("srcyear").textContent=d.date.slice(0,4);
  $("axis").textContent=`越往右，資金比平常越集中；越往上，上漲的成分股越多。圓越大，占大盤成交越高。點一個題材看細節。${n2?`標題的「只在談」另外看新聞：這次查過新聞的 ${T.filter(t=>t.news!=null).length} 個題材裡，有 ${n2} 個新聞很多，但成交沒有放大。`:""}`;
- const miss=[];if(!d.has_news)miss.push("新聞還沒加入，熱度先用其他四項計算");if(d.source!="open"&&d.insti_rows<d.insti_wanted*.8)miss.push("上市個股的法人資料今天不完整");
+ const miss=[];if(!d.has_news)miss.push("新聞還沒加入，暫時看不出哪些題材只在談");if(d.source!="open"&&d.insti_rows<d.insti_wanted*.8)miss.push("上市個股的法人資料今天不完整");
  $("warn").hidden=!miss.length;$("warn").textContent=miss.join("；")+"。";
  heat();movers();all();
 }).catch(()=>{$("head").textContent="資料讀取失敗，請重新整理"});
