@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th{font-weight:500;color:var(--soft);text-align:left;font-size:14px}
 td,th{padding:9px 8px;border-bottom:1px solid var(--line)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.pick{border:0;border-radius:4px;padding:4px 0;text-align:left;font-weight:700;width:100%}
+.pick{display:block;border:0;border-radius:4px;padding:4px 0;text-align:left;font-weight:700;width:100%}
 tr.on td{background:var(--panel)}
 .scroll{overflow-x:auto}
 .heat{table-layout:fixed;border-collapse:separate;border-spacing:2px;font-size:14px}
@@ -58,6 +58,8 @@ tr.on td{background:var(--panel)}
 .detail table{font-size:14px}.detail td,.detail th{padding:6px 4px}
 .members{max-height:340px;overflow:auto}
 .tag{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:13px;margin-left:4px;white-space:nowrap}
+.tag.t1,.t1{color:var(--sky)}.tag.t2,.t2{color:#ff8fb0}.tag.t3,.t3{color:var(--soft)}.pick+.tag{margin-left:0}
+.notes{margin:16px 0;font-size:14px}.notes h3{font-size:15px;font-weight:700;margin:0 0 6px}.notes ul{margin:0;padding:0;list-style:none}.notes li{margin:0 0 8px;line-height:1.45}
 .s6{background:#3f7ea8}.s5{background:none;border:2px solid var(--mute)}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sky)}
 </style>
@@ -141,13 +143,13 @@ function detail(){
  $("detail").innerHTML=`<h2>${esc(t.name)}</h2><p class="soft" style="margin:0">${esc(t.desc)}</p><div class="big">${t.heat??"－"}</div><p><i class="dot s${SK[t.stage]||5}"></i>${esc(t.stage)}，${esc(t.verdict)}</p><p class="soft">${why[t.verdict]||""}</p>
  ${[["資金",t.money],["價格",t.price],["廣度",t.breadth],["法人",t.insti],["新聞",t.news]].filter(([a])=>a!="法人"||D.source!="open").map(([a,v])=>`<div class="row"><span>${a}</span><div class="bar"><i style="width:${v??0}%"></i></div><b>${v??"－"}</b></div>`).join("")}
  ${n?`<p style="margin:14px 0 4px">${esc(n.text)}</p><p class="soft" style="font-size:14px">${(n.links||[]).filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join("、")}（整理到 ${esc(n.date)}）</p>`:""}
- <p class="soft" style="margin:14px 0 4px;font-size:14px">近 ${t.hist.length} 個交易日熱度（不含新聞），虛線是 60 分</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="熱度走勢"><path d="M4 ${H-4-.6*(H-8)}H${W-4}" stroke="#2a4d6e" stroke-dasharray="4 4"/>${pt.length>1?`<path d="M${pt.map(p=>p.join(" ")).join("L")}" fill="none" stroke="#8fd3ff" stroke-width="2"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="4" fill="#ff5c8a"/>`:""}</svg>
+ ${notes(t)}<p class="soft" style="margin:14px 0 4px;font-size:14px">近 ${t.hist.length} 個交易日熱度（不含新聞），虛線是 60 分</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="熱度走勢"><path d="M4 ${H-4-.6*(H-8)}H${W-4}" stroke="#2a4d6e" stroke-dasharray="4 4"/>${pt.length>1?`<path d="M${pt.map(p=>p.join(" ")).join("L")}" fill="none" stroke="#8fd3ff" stroke-width="2"/><circle cx="${pt.at(-1)[0]}" cy="${pt.at(-1)[1]}" r="4" fill="#ff5c8a"/>`:""}</svg>
  <div class="members"><table><thead><tr><th>成分股</th><th class="num">今天</th><th class="num">5 日</th><th class="num">成交億</th></tr></thead><tbody>${t.stocks.map(s=>`<tr><td>${s.core?"<b>":""}${esc(s.name)}${s.core?"</b>":""} <span class="soft">${esc(s.code)}</span>${s.flag?`<span class="tag">${s.flag}</span>`:""}<br><span class="soft" style="font-size:13px">${esc(s.why)}</span></td><td class="num">${pct(s.r1)}</td><td class="num">${pct(s.r5)}</td><td class="num">${s.value??""}</td></tr>`).join("")}</tbody></table></div><p class="soft" style="font-size:14px;margin:8px 0 0">粗體是核心股。</p>`;
 }
 function rank(){
- const opts=["全部","大家在追","只在談","剛點火","擴散中","過熱","升溫中","已降溫"],L=T.filter(t=>flt=="全部"||t.stage==flt||t.verdict==flt),S=full?L:L.slice(0,15);
- $("filters").innerHTML=opts.map((s,k)=>`<button id="f${k}" data-f="${s}" aria-pressed="${s==flt}">${s} ${s=="全部"?T.length:T.filter(t=>t.stage==s||t.verdict==s).length}</button>`).join("");
- $("rank").innerHTML=S.map(t=>`<tr class="${t.name==sel?"on":""}"><td><button class="pick" data-n="${esc(t.name)}">${esc(t.name)}</button></td><td>${esc(t.verdict)}</td><td><i class="dot s${SK[t.stage]||5}"></i>${esc(t.stage)}</td><td class="num">${t.heat??""}</td><td class="num">${sg(t.change)}</td><td class="num opt">${t.share}%</td><td class="num opt">${pct(t.ex20)}</td></tr>`).join("")||`<tr><td colspan="7" class="soft">今天沒有符合的題材。</td></tr>`;
+ const has=(t,f)=>f=="全部"||t.stage==f||t.verdict==f||(t.notes||[]).some(n=>n.filter==f),opts=["全部","大家在追","只在談","剛點火","擴散中","過熱","升溫中","已降溫",...new Set(T.flatMap(t=>(t.notes||[]).map(n=>n.filter)))],L=T.filter(t=>has(t,flt)),S=full?L:L.slice(0,15);
+ $("filters").innerHTML=opts.map((s,k)=>`<button id="f${k}" data-f="${s}" aria-pressed="${s==flt}">${s} ${T.filter(t=>has(t,s)).length}</button>`).join("");
+ $("rank").innerHTML=S.map(t=>`<tr class="${t.name==sel?"on":""}"><td><button class="pick" data-n="${esc(t.name)}">${esc(t.name)}</button>${tags(t)}</td><td>${esc(t.verdict)}</td><td><i class="dot s${SK[t.stage]||5}"></i>${esc(t.stage)}</td><td class="num">${t.heat??""}</td><td class="num">${sg(t.change)}</td><td class="num opt">${t.share}%</td><td class="num opt">${pct(t.ex20)}</td></tr>`).join("")||`<tr><td colspan="7" class="soft">今天沒有符合的題材。</td></tr>`;
  $("more").hidden=L.length<=15;$("more").textContent=full?"只看前 15 個":`顯示全部 ${L.length} 個`;
 }
 function heat(){
@@ -157,6 +159,8 @@ function heat(){
 function movers(){
  $("movers").innerHTML=D.movers.length?`<thead><tr><th>股票</th><th>產業</th><th class="num">今天</th><th class="num">成交億</th></tr></thead><tbody>${D.movers.map(m=>`<tr><td><b>${esc(m.name)}</b> <span class="soft">${esc(m.code)}</span></td><td>${esc(m.industry)}</td><td class="num">${pct(m.r1)}</td><td class="num">${m.value}</td></tr>`).join("")}</tbody>`:`<tr><td class="soft">今天沒有。</td></tr>`;
 }
+const tags=t=>(t.tags||[]).map(g=>`<span class="tag t${g.kind}">${esc(g.label)}</span>`).join("");
+const notes=t=>(t.notes||[]).map(n=>`<div class="notes"><h3>${esc(n.title)}</h3><ul>${n.items.map(i=>`<li><b class="t${i.kind}">${esc(i.label)}</b> ${/^https:\/\//.test(i.url||"")?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.when)}</a>`:esc(i.when)}<br><span class="soft">${esc(i.text)}</span></li>`).join("")}</ul><p class="soft">${esc(n.foot)}</p></div>`).join("");
 const all=()=>{map();detail();rank()};
 fetch("data.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
  D=d;T=d.themes;const n1=T.filter(t=>t.verdict=="大家在追").length,n2=T.filter(t=>t.verdict=="只在談").length;sel=T[0].name;
